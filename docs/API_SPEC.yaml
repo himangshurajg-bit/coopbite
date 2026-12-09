@@ -1,0 +1,55 @@
+openapi: 3.0.3
+info:
+  title: Delivo 91 / CoopBite API
+  version: 2.0.0
+  description: |
+    Production target API (Spec 03). This repo's app runs on a local mock adapter
+    mirroring these models. Base: /api/v1. Money in paise. Auth: Bearer JWT.
+    Idempotency-Key header on POST /orders and payment init.
+servers:
+  - url: https://api.delivo91.in/api/v1
+paths:
+  /auth/otp/request:
+    post:
+      summary: Request phone OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [phone], properties: {phone: {type: string, example: "9876543210"}}}
+      responses: { '200': {description: OTP sent} }
+  /auth/otp/verify:
+    post:
+      summary: Verify OTP, return token pair
+      responses: { '200': {description: "{ accessToken, refreshToken, user }" } }
+  /restaurants:
+    get:
+      summary: List restaurants (filter: cuisine, veg, search, pincode, sort)
+      responses: { '200': {description: Paged list, money in paise} }
+  /restaurants/{id}:
+    get: {summary: Restaurant + menu, responses: {'200': {description: Detail}}}
+  /cart/quote:
+    post: {summary: Price cart (subtotal, discount, delivery fee, service fee), responses: {'200': {description: Quote}}}
+  /orders:
+    post: {summary: Create order (idempotent), responses: {'201': {description: Order}}}
+    get: {summary: My orders, responses: {'200': {description: Paged}}}
+  /orders/{id}/status:
+    get: {summary: Live order status, responses: {'200': {description: Status + timeline + courier}}}
+  /orders/{id}/cancel:
+    post: {summary: Cancel (fee/refund per policy), responses: {'200': {description: Cancel result}}}
+  /payments/init:
+    post: {summary: Init Razorpay payment, responses: {'200': {description: Gateway order + keyId}}}
+  /payments/verify:
+    post: {summary: Verify Razorpay signature server-side, responses: {'200': {description: Payment status}}}
+  /payments/webhook:
+    post: {summary: Razorpay webhook (verify signature), responses: {'200': {description: OK}}}
+  /support/tickets:
+    post: {summary: Create ticket (Spec 05 categories), responses: {'201': {description: Ticket}}}
+  /partner/restaurants/apply:
+    post: {summary: Restaurant onboarding application, responses: {'201': {description: Application}}}
+  /partner/riders/apply:
+    post: {summary: Rider onboarding application, responses: {'201': {description: Application}}}
+  /admin/overview:
+    get: {summary: Admin metrics (RBAC), responses: {'200': {description: Metrics}}}
+  /admin/refunds/{id}/approve:
+    post: {summary: Approve refund (finance), responses: {'200': {description: Approved}}}

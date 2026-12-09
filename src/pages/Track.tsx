@@ -4,6 +4,8 @@ import { useApp } from '../store/AppStore'
 import { api } from '../services/apiAdapter'
 import { labelFor } from './Orders'
 import type { OrderStatus } from '../domain/types'
+import { whatsappShareUrl } from '../data/serviceAreas'
+import { MessageCircle } from 'lucide-react'
 
 const FLOW: OrderStatus[] = ['placed','confirmed','preparing','courier_assigned','picked_up','on_the_way','delivered']
 const AUTO: Record<string, OrderStatus> = {
@@ -49,6 +51,7 @@ export default function Track() {
 
   return (
     <main className="page">
+      <p className="eyebrow">DELIVO 91 · TRACK ORDER</p>
       <h1>Live tracking · {order.id}</h1>
       <p className="muted">{order.restaurantName} · ETA {order.etaMins} min · ₹{order.total.toLocaleString()}</p>
 
@@ -93,6 +96,10 @@ export default function Track() {
             {order.items.map(l => <li key={l.key}>{l.qty}× {l.name} · ₹{((l.unitPrice + l.addons.reduce((s,a)=>s+a.price,0)) * l.qty).toLocaleString()}</li>)}
           </ul>
           <p className="muted small">Deliver to: {order.address.line1}, {order.address.city} {order.address.pincode}</p>
+          <div className="row-actions">
+            <a className="btn-outline" target="_blank" rel="noreferrer" href={whatsappShareUrl({ id: order.id, restaurantName: order.restaurantName, items: order.items.map(i => ({ name: i.name, qty: i.qty })), total: order.total, addressLine: `${order.address.line1}, ${order.address.city} ${order.address.pincode}`, paymentLabel: order.paymentMethod.toUpperCase() })}><MessageCircle size={14} /> Send to restaurant on WhatsApp</a>
+          </div>
+          <p className="muted tiny">Delivo 91: after placing your order, WhatsApp opens so you can send it to the restaurant. A delivery partner is notified straight away.</p>
           {order.status !== 'delivered' && order.status !== 'cancelled' && (
             <button className="btn-ghost danger" onClick={async () => { await api.advanceOrderStatus(order.id, 'cancelled'); await reloadOrders() }}><XCircle size={14} /> Cancel order</button>
           )}

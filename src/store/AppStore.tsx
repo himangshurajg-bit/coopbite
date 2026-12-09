@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type { Address, CartLine, NotificationItem, Offer, Order, Restaurant, UserProfile } from '../domain/types'
 import { api } from '../services/apiAdapter'
 
-type View = 'home' | 'restaurant' | 'orders' | 'profile' | 'track'
+type View = 'home' | 'restaurant' | 'orders' | 'profile' | 'track' | 'auth' | 'support' | 'partner' | 'ops' | 'welcome' | 'policy'
 
 interface AppState {
   view: View

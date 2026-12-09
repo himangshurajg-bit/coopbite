@@ -1,4 +1,4 @@
-import { Bike, Bell, User, ShoppingBasket, Search, MapPin } from 'lucide-react'
+import { Bike, Bell, User, ShoppingBasket, Search, MapPin, LifeBuoy, Store, Gauge } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 
 export default function TopBar() {
@@ -7,10 +7,10 @@ export default function TopBar() {
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <button className="brand" onClick={() => go('home')} aria-label="CoopBite home">
-          <span className="brand-mark"><Bike size={22} /></span>
-          <span className="brand-name">CoopBite</span>
-          <span className="brand-sub">coop cycle delivery</span>
+        <button className="brand" onClick={() => go('home')} aria-label="Delivo 91 home">
+          <span className="brand-mark">91</span>
+          <span className="brand-name">DELIVO <span>91</span></span>
+          <span className="brand-sub">Good food. Delivered to you.</span>
         </button>
 
         <div className="address-chip">
@@ -32,6 +32,9 @@ export default function TopBar() {
         <nav className="nav">
           <button className={view === 'home' ? 'nav-btn active' : 'nav-btn'} onClick={() => go('home')}>Discover</button>
           <button className={view === 'orders' ? 'nav-btn active' : 'nav-btn'} onClick={() => go('orders')}>Orders</button>
+          <button className={view === 'support' ? 'nav-btn active' : 'nav-btn'} onClick={() => go('support')}>Help</button>
+          <button className={view === 'partner' ? 'nav-btn active' : 'nav-btn'} onClick={() => go('partner')}>Join us</button>
+          <button className={view === 'ops' ? 'nav-btn active' : 'nav-btn'} onClick={() => go('ops')}>Ops</button>
           <button className={view === 'profile' ? 'nav-btn active' : 'nav-btn'} onClick={() => go('profile')}>Profile</button>
         </nav>
 

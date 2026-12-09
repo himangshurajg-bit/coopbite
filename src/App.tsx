@@ -7,6 +7,11 @@ import Restaurant from './pages/Restaurant'
 import Orders from './pages/Orders'
 import Track from './pages/Track'
 import Profile from './pages/Profile'
+import Auth from './pages/Auth'
+import Support from './pages/Support'
+import Partner from './pages/Partner'
+import Ops from './pages/Ops'
+import Policy, { Welcome } from './pages/Policy'
 import './styles/app.css'
 
 function Shell() {
@@ -20,6 +25,12 @@ function Shell() {
       {view === 'orders' && <Orders />}
       {view === 'track' && <Track />}
       {view === 'profile' && <Profile />}
+      {view === 'auth' && <Auth />}
+      {view === 'support' && <Support />}
+      {view === 'partner' && <Partner />}
+      {view === 'ops' && <Ops />}
+      {view === 'welcome' && <Welcome />}
+      {view === 'policy' && <Policy />}
 
       {cartCount > 0 && view !== 'restaurant' && (
         <button className="toast" onClick={() => setCartOpen(true)} style={{ background: 'var(--accent)' }}>
@@ -34,7 +45,7 @@ function Shell() {
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
       {toast && <div className="toast" role="status">{toast}</div>}
       <footer id="readme" className="page" style={{ paddingTop: 8 }}>
-        <p className="muted tiny">CoopBite · Professional food delivery demo built from CoopCycle concepts (self-hosted coop + bike couriers). Data is seeded locally via apiAdapter (mock). Set MODE='remote' + API_BASE to connect to a real CoopCycle / REST API. Mock payments — no real charge.</p>
+        <p className="muted tiny">Delivo 91 · CoopBite — Good food. Delivered to you. Local mock demo (apiAdapter). Delivo web: delivo91.in · WhatsApp order handoff after checkout · Mock payments — no real charge. © 2026 DELIVO 91.</p>
       </footer>
     </div>
   )

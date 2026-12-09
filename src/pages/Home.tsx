@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Bike, Star, Tag, ChevronRight, Loader2, SearchX } from 'lucide-react'
+import { Bike, Star, Tag, ChevronRight, Loader2, SearchX, MapPin, MessageCircle, Store } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 import RestaurantCard from '../components/RestaurantCard'
+import { checkServiceability } from '../data/serviceAreas'
+import { isAuthed } from './Auth'
 
 const CUISINES = ['All', 'Assamese', 'North Indian', 'Burgers', 'Healthy', 'Pizza', 'Momos', 'Thali']
 
@@ -31,8 +33,9 @@ export default function Home() {
     <main className="page">
       <section className="hero">
         <div>
-          <h1>Hot food, <span className="accent">bike-delivered</span> from local co-ops</h1>
-          <p className="lead">CoopBite follows the CoopCycle model — restaurants + couriers who own the platform. Live dispatch, fair fees, delivered by bike.</p>
+          <p className="eyebrow">YOUR LOCAL FOOD DELIVERY</p>
+          <h1>Good food.<br/>Delivered to you.</h1>
+          <p className="lead">Discover delicious meals from local restaurants and get them delivered to your doorstep — Delivo 91, powered by CoopBite.</p>
           <div className="hero-stats">
             <span><Bike size={14} /> 28-min avg</span>
             <span><Star size={14} fill="currentColor" /> 4.6 avg rating</span>
@@ -41,6 +44,8 @@ export default function Home() {
         </div>
         <div className="hero-art" aria-hidden>🍱🚴</div>
       </section>
+
+      <ServiceabilityBar />
 
       <section className="offers-row" aria-label="Offers">
         <h2>Offers for you</h2>
@@ -85,11 +90,38 @@ export default function Home() {
         )}
       </section>
 
+      <section className="delivo-cta">
+        <div>
+          <p className="eyebrow">MADE FOR YOUR CRAVINGS</p>
+          <h2>Explore Our Menu — local and loved</h2>
+          <p className="muted small">Assamese thali, North Indian, burgers, bowls, pizza and momos — all delivered to your doorstep.</p>
+        </div>
+        <div className="row-actions">
+          <button className="btn-primary" onClick={() => go('partner')}><Store size={14} /> Join as restaurant / rider</button>
+          <button className="btn-outline" onClick={() => go('support')}>Help & support</button>
+        </div>
+      </section>
+
       <section className="coop-note">
         <h3>Built on CoopCycle ideas</h3>
         <p className="muted small">Source inspected: <code>coopcycle-web-master.zip</code> (Symfony + React, API Platform, Vroom dispatch). This app recreates the customer experience with clean architecture + mock adapter — flip <code>MODE='remote'</code> in <code>apiAdapter.ts</code> to point at your CoopCycle backend. Courier dispatch, pricing and kitchen flow mirror CoopCycle’s domains.</p>
         <button className="link" onClick={() => document.getElementById('readme')?.scrollIntoView({ behavior: 'smooth' })}>How it works <ChevronRight size={14} /></button>
       </section>
     </main>
+  )
+}
+
+
+function ServiceabilityBar() {
+  const { profile, go, showToast } = useApp()
+  const pin = profile?.addresses.find(a => a.isDefault)?.pincode || profile?.addresses[0]?.pincode || '781001'
+  const s = checkServiceability(pin)
+  return (
+    <div className={s.serviceable ? 'svc-bar ok' : 'svc-bar warn'}>
+      <MapPin size={16} />
+      <span className="grow">{s.message}</span>
+      {!isAuthed() && <button className="link" onClick={() => { showToast('Sign in to place orders — cart is kept'); go('auth') }}>Sign in to order</button>}
+      <button className="btn-outline small" onClick={() => go('partner')}><Store size={13} /> Own a restaurant? Join</button>
+    </div>
   )
 }
