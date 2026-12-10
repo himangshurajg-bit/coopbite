@@ -31,6 +31,9 @@ interface AppState {
   markAllRead: () => void
   toast: string | null
   showToast: (msg: string) => void
+  favorites: string[]
+  toggleFavorite: (id: string) => void
+  isFavorite: (id: string) => boolean
 }
 
 const Ctx = createContext<AppState | null>(null)
@@ -48,9 +51,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([])
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [notifications, setNotifications] = useState<NotificationItem[]>([
-    { id: 'n0', title: 'Welcome to CoopBite', body: 'Bike-courier co-op delivery. First order: WELCOME50 for 50% off.', type: 'system', at: Date.now(), read: false },
+    { id: 'n0', title: 'Welcome to Delivo 91', body: 'Bike-courier co-op delivery. First order: WELCOME50 for 50% off.', type: 'system', at: Date.now(), read: false },
   ])
   const [toast, setToast] = useState<string | null>(null)
+  const [favorites, setFavorites] = useState<string[]>([])
 
   const loadRestaurants = async () => {
     setLoadingRestaurants(true)
@@ -79,6 +83,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [])
   useEffect(() => { localStorage.setItem('coopbite:cart', JSON.stringify(cart)) }, [cart])
+  useEffect(() => { try { const raw = localStorage.getItem('coopbite:favorites'); if (raw) setFavorites(JSON.parse(raw)) } catch {} }, [])
+  useEffect(() => { localStorage.setItem('coopbite:favorites', JSON.stringify(favorites)) }, [favorites])
+  const toggleFavorite = (id: string) => { setFavorites(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]); showToast(favorites.includes(id) ? 'Removed from favourites' : 'Added to favourites') }
 
   const push = (n: Omit<NotificationItem, 'id' | 'at' | 'read'>) => {
     setNotifications(prev => [{ ...n, id: `n${Date.now()}`, at: Date.now(), read: false }, ...prev].slice(0, 30))
@@ -123,8 +130,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     orders, reloadOrders: loadOrders,
     profile, saveProfile: (p) => { setProfile(p); api.saveProfile(p) },
     notifications, push, markAllRead: () => setNotifications(n => n.map(x => ({ ...x, read: true }))),
-    toast, showToast,
-  }), [view, activeRestaurantId, trackingOrderId, restaurants, offers, loadingRestaurants, error, query, cart, orders, profile, notifications, toast])
+    toast, showToast, favorites, toggleFavorite, isFavorite: (id: string) => favorites.includes(id),
+  }), [view, activeRestaurantId, trackingOrderId, restaurants, offers, loadingRestaurants, error, query, cart, orders, profile, notifications, toast, favorites])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { MapPin, Plus, Trash2, Save } from 'lucide-react'
+import { MapPin, Plus, Trash2, Save, Heart } from 'lucide-react'
 import { useApp } from '../store/AppStore'
 import type { Address } from '../domain/types'
 import { setAuthed } from './Auth'
 
 export default function Profile() {
-  const { profile, saveProfile, push, showToast, go } = useApp()
+  const { profile, saveProfile, push, showToast, go, restaurants, favorites, toggleFavorite } = useApp()
+  const favRestaurants = restaurants.filter(r => favorites.includes(r.id))
   const [form, setForm] = useState({ name: '', email: '', phone: '' })
   const [newAddr, setNewAddr] = useState({ label: 'Home', line1: '', city: 'Guwahati', pincode: '', landmark: '' })
   const [editing, setEditing] = useState(false)
@@ -68,6 +69,23 @@ export default function Profile() {
         </div>
         <button className="btn-outline" onClick={addAddress}><Plus size={14} /> Add address</button>
       </section>
+      <section className="panel">
+        <h2><Heart size={16} /> Favourite restaurants ({favRestaurants.length})</h2>
+        {favRestaurants.length === 0 ? (
+          <p className="muted small">Tap the heart on any restaurant card to save it here.</p>
+        ) : (
+          <ul className="fav-list">
+            {favRestaurants.map(r => (
+              <li key={r.id}>
+                <span className="grow"><strong>{r.image} {r.name}</strong> · {r.cuisines.join(', ')} · ★ {r.rating.toFixed(1)}</span>
+                <button className="btn-outline small" onClick={() => go('restaurant', r.id)}>View</button>
+                <button className="btn-ghost danger" onClick={() => toggleFavorite(r.id)}>Remove</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section className="panel">
         <h2>Account & privacy</h2>
         <div className="row-actions">
